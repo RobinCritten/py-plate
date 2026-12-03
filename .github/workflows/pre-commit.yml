@@ -36,6 +36,9 @@ jobs:
               if: always()
               run: |
                 uv run ruff check --output-format=github
+                
+                echo "## Ruff Check" >> "$GITHUB_STEP_SUMMARY"
+                echo >> "$GITHUB_STEP_SUMMARY"
 
                 if uv run ruff check --output-format=json > ruff-report.json; then
                   status=0
@@ -50,8 +53,6 @@ jobs:
 
                 count=$(jq 'length' ruff-report.json)
                 {
-                  echo "## Ruff Check"
-                  echo
                   if [ "$count" -eq 0 ]; then
                     echo "No lint violations."
                   else
@@ -66,7 +67,8 @@ jobs:
               run: | 
                 uv run ruff format --output-format=github
 
-                echo "## Ruff Check Summary" >> "$GITHUB_STEP_SUMMARY"
+                echo "## Ruff Format" >> "$GITHUB_STEP_SUMMARY"
+                echo >> "$GITHUB_STEP_SUMMARY"
 
                 if uv run ruff format --output-format=json > ruff-report.json; then
                   status=0
@@ -81,8 +83,6 @@ jobs:
 
                 count=$(jq 'length' ruff-report.json)
                 {
-                  echo "## Ruff Check"
-                  echo
                   if [ "$count" -eq 0 ]; then
                     echo "No lint violations."
                   else
