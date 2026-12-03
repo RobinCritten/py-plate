@@ -65,32 +65,28 @@ jobs:
             - name: Ruff Format
               if: always()
               run: | 
-                uv run ruff format --output-format=github
+                uv run ruff format --check --output-format=github
 
                 echo "## Ruff Format" >> "$GITHUB_STEP_SUMMARY"
                 echo >> "$GITHUB_STEP_SUMMARY"
 
-                if uv run ruff format --output-format=json > ruff-report.json; then
+                if uv run ruff format --check --output-format=json > ruff-format-report.json; then
                   status=0
                 else
                   status=$?
                 fi
 
                 if [ "$status" -gt 1 ]; then
-                  echo "Ruff failed unexpectedly (exit code $status)." >> "$GITHUB_STEP_SUMMARY"
+                  echo "Ruff format check failed unexpectedly (exit code $status)." >> "$GITHUB_STEP_SUMMARY"
                   exit "$status"
                 fi
 
-                count=$(jq 'length' ruff-report.json)
-                {
-                  if [ "$count" -eq 0 ]; then
-                    echo "No lint violations."
-                  else
-                    echo "**$count lint violation(s)**"
-                    echo
-                    jq -r 'group_by(.code)[] | "- `\(.[0].code)`: \(length)"' ruff-report.json
-                  fi
-                } >> "$GITHUB_STEP_SUMMARY"
+                count=$(jq 'length' ruff-format-report.json)
+                if [ "$count" -eq 0 ]; then
+                  echo "All files are formatted." >> "$GITHUB_STEP_SUMMARY"
+                else
+                  echo "**$count file(s) need formatting.**" >> "$GITHUB_STEP_SUMMARY"
+                fi
 
             - name: Run mypy
               if: always()
